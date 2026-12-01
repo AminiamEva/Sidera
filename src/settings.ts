@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS: DisplaySettings = {
   constellationLines: false,
   constellationNames: false,
   starNames: false,
-  solarSystem: true,
+  solarSystem: false,
   deepSky: false,
   ecliptic: false,
   celestialEquator: false,

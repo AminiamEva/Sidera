@@ -68,6 +68,7 @@ export class Ui {
   private readonly timeNow = byId<HTMLButtonElement>('time-now');
   private readonly timeLive = byId<HTMLButtonElement>('time-live');
   private readonly rateSelect = byId<HTMLSelectElement>('rate-select');
+  private readonly rateCustom = byId<HTMLInputElement>('rate-custom');
   private readonly timeStatus = byId<HTMLParagraphElement>('time-status');
 
   private readonly limitInput = byId<HTMLInputElement>('set-limit');
@@ -317,6 +318,15 @@ export class Ui {
     this.rateSelect.addEventListener('change', () => {
       this.app.setRate(Number(this.rateSelect.value));
     });
+    this.rateCustom.addEventListener('change', () => {
+      const value = Number(this.rateCustom.value);
+      if (Number.isFinite(value) && Math.abs(value) <= 100000) {
+        this.app.setRate(value);
+        this.rateCustom.value = String(value);
+      } else {
+        this.syncTime();
+      }
+    });
   }
 
   syncTime(): void {
@@ -335,6 +345,11 @@ export class Ui {
     const rateText = String(state.rate);
     if (this.rateSelect.querySelector(`option[value="${rateText}"]`)) {
       this.rateSelect.value = rateText;
+    } else {
+      this.rateSelect.value = '';
+    }
+    if (document.activeElement !== this.rateCustom) {
+      this.rateCustom.value = rateText;
     }
 
     this.timeStatus.classList.remove('error');
@@ -439,10 +454,15 @@ export class Ui {
     if (!this.infoVisible || !point) return;
     const rect = this.info.getBoundingClientRect();
     const margin = 12;
+    const buttonZone = { right: 60, bottom: 60 }; // avoid bottom-right edge buttons
     let left = point.x + 16;
     let top = point.y + 16;
     if (left + rect.width > window.innerWidth - margin) left = point.x - rect.width - 16;
     if (top + rect.height > window.innerHeight - margin) top = point.y - rect.height - 16;
+    // Shift left if overlapping the button zone
+    if (left + rect.width > window.innerWidth - buttonZone.right && top + rect.height > window.innerHeight - buttonZone.bottom) {
+      left = Math.max(margin, window.innerWidth - buttonZone.right - rect.width - margin);
+    }
     left = clamp(left, margin, Math.max(margin, window.innerWidth - rect.width - margin));
     top = clamp(top, margin, Math.max(margin, window.innerHeight - rect.height - margin));
     this.info.style.left = `${Math.round(left)}px`;

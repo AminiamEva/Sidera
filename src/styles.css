@@ -262,6 +262,21 @@ input[type="range"] {
   background: #101823;
 }
 
+.rate-group {
+  display: flex;
+  gap: 6px;
+}
+
+.rate-group select {
+  flex: 1;
+  min-width: 0;
+}
+
+.rate-group input {
+  width: 80px;
+  flex: none;
+}
+
 .button-row {
   display: flex;
   gap: 8px;

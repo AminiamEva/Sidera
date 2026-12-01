@@ -153,16 +153,22 @@
 
       <div class="field">
         <label for="rate-select" data-i18n="time.rate">Rate</label>
-        <select id="rate-select">
-          <option value="-1000">�?000×</option>
-          <option value="-100">�?00×</option>
-          <option value="-10">�?0×</option>
-          <option value="0">0×</option>
-          <option value="1" selected>1×</option>
-          <option value="10">10×</option>
-          <option value="100">100×</option>
-          <option value="1000">1000×</option>
-        </select>
+        <div class="rate-group">
+          <select id="rate-select">
+            <option value="-10000">−10000×</option>
+            <option value="-1000">−1000×</option>
+            <option value="-100">−100×</option>
+            <option value="-10">−10×</option>
+            <option value="-1">−1×</option>
+            <option value="0">0×</option>
+            <option value="1" selected>1×</option>
+            <option value="10">10×</option>
+            <option value="100">100×</option>
+            <option value="1000">1000×</option>
+            <option value="10000">10000×</option>
+          </select>
+          <input type="number" id="rate-custom" inputmode="numeric" step="1" min="-100000" max="100000" placeholder="×" aria-label="Custom rate" />
+        </div>
       </div>
 
       <p class="status" id="time-status" role="status" aria-live="off"></p>
@@ -198,7 +204,7 @@
         <label for="set-lang" data-i18n="display.language">Language</label>
         <select id="set-lang">
           <option value="en">English</option>
-          <option value="zh">简体中�?/option>
+          <option value="zh">简体中文</option>
         </select>
       </div>
 
