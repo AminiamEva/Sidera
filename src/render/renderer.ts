@@ -218,6 +218,7 @@ export class Renderer {
     if (settings.constellationLines) this.drawConstellationLines(frame);
     if (settings.deepSky) this.drawDeepSky(frame);
     this.drawStars(settings, frame.eqjToHorFlat);
+    this.projectBodies(frame);
     if (settings.solarSystem) this.drawBodies(frame);
     this.drawHorizon();
     this.drawSelection(input.selection);
@@ -560,9 +561,7 @@ export class Renderer {
     if (currentGroup >= 0) ctx.fill();
   }
 
-  private drawBodies(frame: SkyFrame): void {
-    const ctx = this.ctx;
-    const sun = frame.bodies.find((body) => body.id === 'sun');
+  private projectBodies(frame: SkyFrame): void {
     for (const body of frame.bodies) {
       if (body.altitude < -0.3) continue;
       const point = this.projector.projectAltAz(body.altitude, body.azimuth);
@@ -580,36 +579,42 @@ export class Renderer {
       if (body.kind === 'sun') radius = Math.max(3.6, physical);
       else if (body.kind === 'moon') radius = Math.max(4.2, physical);
       else radius = clamp(1.5 + (2.5 - body.magnitude) * 0.35, 1.5, 3.4);
+      this.bodyScreens.push({ body, x: point.x, y: point.y, radius });
+    }
+  }
 
+  private drawBodies(frame: SkyFrame): void {
+    const ctx = this.ctx;
+    const sun = frame.bodies.find((body) => body.id === 'sun');
+    for (const item of this.bodyScreens) {
+      const { x, y, radius, body } = item;
       if (body.kind === 'moon') {
-        this.drawMoon(point.x, point.y, radius, body, sun);
+        this.drawMoon(x, y, radius, body, sun);
       } else if (body.kind === 'sun') {
         ctx.fillStyle = 'rgba(246,237,217,0.07)';
         ctx.beginPath();
-        ctx.arc(point.x, point.y, radius * 2.6, 0, TAU);
+        ctx.arc(x, y, radius * 2.6, 0, TAU);
         ctx.fill();
         ctx.fillStyle = '#f7eeda';
         ctx.beginPath();
-        ctx.arc(point.x, point.y, radius, 0, TAU);
+        ctx.arc(x, y, radius, 0, TAU);
         ctx.fill();
         ctx.strokeStyle = 'rgba(247,238,218,0.4)';
         ctx.lineWidth = 0.8;
         ctx.beginPath();
-        ctx.arc(point.x, point.y, radius + 1.6, 0, TAU);
+        ctx.arc(x, y, radius + 1.6, 0, TAU);
         ctx.stroke();
       } else {
         ctx.fillStyle = bodyColor(body.id);
         ctx.beginPath();
-        ctx.arc(point.x, point.y, radius, 0, TAU);
+        ctx.arc(x, y, radius, 0, TAU);
         ctx.fill();
         ctx.strokeStyle = 'rgba(215,228,244,0.28)';
         ctx.lineWidth = 0.7;
         ctx.beginPath();
-        ctx.arc(point.x, point.y, radius + 1.4, 0, TAU);
+        ctx.arc(x, y, radius + 1.4, 0, TAU);
         ctx.stroke();
       }
-
-      this.bodyScreens.push({ body, x: point.x, y: point.y, radius });
     }
   }
 
@@ -832,6 +837,12 @@ export class Renderer {
       if (body) {
         screen = { x: body.x, y: body.y };
         radius = body.radius;
+      }
+    } else if (selection.kind === 'dso') {
+      const item = this.messierProjected[selection.index];
+      if (item) {
+        screen = { x: item.x, y: item.y };
+        radius = 5;
       }
     } else {
       if (this.starVisible[selection.index]) {
