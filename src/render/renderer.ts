@@ -1,5 +1,5 @@
 import type { BodyId, DisplaySettings, Lang, Selection, ViewState } from '../types';
-import type { ConstellationData, StarCatalogue } from '../astro/data';
+import type { ConstellationData, MessierObject, StarCatalogue } from '../astro/data';
 import {
   CELESTIAL_EQUATOR,
   ECLIPTIC,
@@ -55,7 +55,7 @@ export interface PickResult {
 }
 
 export interface DebugObject {
-  kind: 'star' | 'body';
+  kind: 'star' | 'body' | 'dso';
   id: string;
   name: string;
   magnitude: number;
@@ -81,6 +81,13 @@ export class Renderer {
   private constellations: PreparedConstellation[] = [];
   private constellationLabels: Array<{ name: string; vec: Vec3 }> = [];
   private labelCandidates: LabelCandidate[] = [];
+  private messier: MessierObject[] = [];
+  private messierProjected: Array<{
+    x: number;
+    y: number;
+    altitude: number;
+    obj: MessierObject;
+  }> = [];
 
   private starX = new Float32Array(0);
   private starY = new Float32Array(0);
@@ -182,6 +189,10 @@ export class Renderer {
     this.visibleStars = new Int32Array(stars.count);
   }
 
+  setMessier(objects: MessierObject[]): void {
+    this.messier = objects;
+  }
+
   render(input: RenderInput): void {
     const { frame, settings } = input;
     const ctx = this.ctx;
@@ -205,6 +216,7 @@ export class Renderer {
     if (settings.celestialEquator) this.drawCelestialEquator(frame);
     if (settings.ecliptic) this.drawEcliptic(frame);
     if (settings.constellationLines) this.drawConstellationLines(frame);
+    if (settings.deepSky) this.drawDeepSky(frame);
     this.drawStars(settings, frame.eqjToHorFlat);
     if (settings.solarSystem) this.drawBodies(frame);
     this.drawHorizon();
@@ -242,6 +254,19 @@ export class Renderer {
     }
     if (best) return best;
 
+    for (let k = 0; k < this.messierProjected.length; k++) {
+      const item = this.messierProjected[k];
+      const distance = Math.hypot(item.x - x, item.y - y);
+      if (distance <= tolerance + 6) {
+        bestScore = distance;
+        best = {
+          selection: { kind: 'dso', index: k },
+          screen: { x: item.x, y: item.y },
+        };
+      }
+    }
+    if (best) return best;
+
     for (let k = 0; k < this.visibleCount; k++) {
       const index = this.visibleStars[k];
       const distance = Math.hypot(this.starX[index] - x, this.starY[index] - y);
@@ -264,6 +289,16 @@ export class Renderer {
   getBodyScreen(id: BodyId): { x: number; y: number } | null {
     const found = this.bodyScreens.find((item) => item.body.id === id);
     return found ? { x: found.x, y: found.y } : null;
+  }
+
+  getMessierScreen(index: number): { x: number; y: number } | null {
+    const item = this.messierProjected[index];
+    return item ? { x: item.x, y: item.y } : null;
+  }
+
+  getMessierObject(index: number): MessierObject | null {
+    const item = this.messierProjected[index];
+    return item ? item.obj : null;
   }
 
   listObjects(lang: Lang, limit = 40): DebugObject[] {
@@ -385,6 +420,95 @@ export class Renderer {
         }
         for (const line of horizonPolylines(points, -0.15)) this.strokePolyline(line);
       }
+    }
+    ctx.restore();
+  }
+
+  private drawDeepSky(frame: SkyFrame): void {
+    const ctx = this.ctx;
+    this.messierProjected = [];
+    ctx.save();
+    const margin = 6;
+    for (const obj of this.messier) {
+      if (obj.mag > 12) continue;
+      const v = raDecToVec(obj.ra, obj.dec);
+      const horizontal = rotate(v, frame.eqjToHor);
+      const point = this.projector.projectVector(
+        horizontal[0],
+        horizontal[1],
+        horizontal[2],
+      );
+      if (point.altitude < -0.3) continue;
+      if (
+        point.x < -margin ||
+        point.y < -margin ||
+        point.x > this.width + margin ||
+        point.y > this.height + margin
+      ) {
+        continue;
+      }
+      const pixelsPerDegree = this.projector.radius / 90;
+      const rawSize = Math.max(0.5, obj.size * pixelsPerDegree);
+      const size = clamp(rawSize, 1.5, 12);
+      const alpha = clamp(0.3 + (6.5 - obj.mag) * 0.12, 0.15, 0.9);
+      const type = obj.type;
+
+      ctx.globalAlpha = alpha;
+
+      if (type === 'G' || type === 'GGroup' || type === 'GPair' || type === 'GTrpl') {
+        // Galaxy: ellipse oriented roughly along position angle
+        ctx.strokeStyle = 'rgba(180,200,230,0.7)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(point.x, point.y, size, size * 0.6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (type === 'OCl' || type === 'Cl+N' || type === '*Ass' || type === '*') {
+        // Open cluster or asterism: dashed circle
+        ctx.strokeStyle = 'rgba(200,220,245,0.6)';
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (type === 'GCl') {
+        // Globular cluster: filled circle
+        ctx.fillStyle = 'rgba(210,225,250,0.3)';
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(210,225,250,0.7)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (type === 'Neb' || type === 'SNR' || type === 'HII' || type === 'EmN' || type === 'RfN' || type === 'PlNb') {
+        // Nebula: diamond shape
+        ctx.strokeStyle = 'rgba(160,210,240,0.6)';
+        ctx.lineWidth = 0.8;
+        const r = size;
+        ctx.beginPath();
+        ctx.moveTo(point.x, point.y - r);
+        ctx.lineTo(point.x + r, point.y);
+        ctx.lineTo(point.x, point.y + r);
+        ctx.lineTo(point.x - r, point.y);
+        ctx.closePath();
+        ctx.stroke();
+      } else {
+        // Unknown/other: small cross
+        ctx.strokeStyle = 'rgba(180,200,230,0.5)';
+        ctx.lineWidth = 0.7;
+        const r = Math.max(2, size * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(point.x - r, point.y - r);
+        ctx.lineTo(point.x + r, point.y + r);
+        ctx.moveTo(point.x + r, point.y - r);
+        ctx.lineTo(point.x - r, point.y + r);
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = 1;
+      this.messierProjected.push({ x: point.x, y: point.y, altitude: point.altitude, obj });
     }
     ctx.restore();
   }

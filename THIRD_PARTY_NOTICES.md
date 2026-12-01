@@ -11,6 +11,7 @@ committed.
 | HYG Database | v4.1 (`c7f7f883fe678cc7680169a50ccd7dcc49b060ce`) | David Nash | CC BY-SA 4.0 | Star positions, magnitudes, colours, names |
 | d3-celestial constellation lines | `7e720a3de062059d4c5400a379146a601d9010e0` | Olaf Frohn | BSD-3-Clause | Traditional constellation figures |
 | d3-celestial constellation names | `7e720a3de062059d4c5400a379146a601d9010e0` | Olaf Frohn | BSD-3-Clause | Latin constellation names |
+| OpenNGC NGC/IC catalogue | `be3cd6c5498806a2fbb2f7e0452ef802dbb02be0` | Mattia Verga | CC BY 4.0 | Messier deep-sky objects |
 | GeoNames `cities15000` | dump retrieved 2026-12-01 (SHA-256 below) | GeoNames contributors | CC BY 4.0 | Optional offline city search |
 | GeoNames `countryInfo` | dump retrieved 2026-12-01 (SHA-256 below) | GeoNames contributors | CC BY 4.0 | Display names for country codes |
 
@@ -63,6 +64,24 @@ committed.
   - the 89 label features (88 unique IAU abbreviations; Serpens has two label
     anchors) are preserved.
 - Generated file: `public/data/constellations.json`.
+
+## OpenNGC NGC/IC catalogue
+
+- Source: <https://github.com/mattiaverga/OpenNGC>
+- Pinned commit: `be3cd6c5498806a2fbb2f7e0452ef802dbb02be0`
+- File: `database_files/NGC.csv`
+- SHA-256: `54abea0b57b0a103831bfc7a8e3a99a23acfbf4bb581fcf3d8af539cbb826c84`
+- Author: Mattia Verga
+- License: Creative Commons Attribution 4.0 International
+  (<https://creativecommons.org/licenses/by/4.0/>)
+- Modifications (performed by `scripts/fetch-data.mjs`):
+  - filtered to rows with a Messier number (column `M`);
+  - retained only `M`, `Type`, `RA`, `Dec`, `V-Mag`, `MajAx` and `Common names`;
+  - converted RA and Dec from sexagesimal to decimal degrees;
+  - sorted by Messier number.
+- Generated file: `public/data/messier.json`.
+- This generated file is an adaptation of the OpenNGC catalogue and remains
+  licensed under CC BY 4.0.
 
 ## GeoNames
 

@@ -32,8 +32,8 @@ import {
   savePrefs,
   DEFAULT_SETTINGS,
 } from './settings';
-import { loadCities, loadConstellations, loadStars } from './astro/data';
-import type { ConstellationData, StarCatalogue } from './astro/data';
+import { loadCities, loadConstellations, loadMessier, loadStars } from './astro/data';
+import type { ConstellationData, MessierObject, StarCatalogue } from './astro/data';
 import { isValidTimeZone, parseLocalInput, utcFromZoned } from './astro/time';
 import { applyRotation, vecToAltAz } from './astro/vec';
 import type { Vec3 } from './astro/vec';
@@ -433,9 +433,10 @@ export class SideraApp {
 
   private async load(): Promise<void> {
     try {
-      const [stars, constellations] = await Promise.all([
+      const [stars, constellations, messier] = await Promise.all([
         loadStars(this.baseUrl),
         loadConstellations(this.baseUrl),
+        loadMessier(this.baseUrl).catch(() => [] as MessierObject[]),
       ]);
       this.stars = stars;
       this.constellations = constellations;
@@ -443,6 +444,7 @@ export class SideraApp {
         constellations.labels.map((label) => [label.id, label.name] as const),
       );
       this.renderer.prepare(stars, constellations);
+      this.renderer.setMessier(messier);
       this.loaded = true;
       this.failed = false;
       this.rebuildFrame();
@@ -605,6 +607,24 @@ export class SideraApp {
     const lang = this.lang;
     const selection = this.selection;
     const frame = this.frame;
+
+    if (selection.kind === 'dso') {
+      const obj = this.renderer.getMessierObject(selection.index);
+      if (!obj) return null;
+      const name = obj.name ? `M ${obj.m} · ${obj.name}` : `M ${obj.m}`;
+      const typeLabel = obj.type;
+      const sizeArcmin = obj.size > 0 ? `${obj.size.toFixed(1)}′` : '—';
+      const rows = [
+        { label: t(lang, 'info.dsoType'), value: typeLabel },
+        { label: t(lang, 'info.mag'), value: formatMagnitude(obj.mag) },
+        { label: t(lang, 'info.dsoSize'), value: sizeArcmin },
+        {
+          label: t(lang, 'info.epochJ2000'),
+          value: `${formatRa(obj.ra, false)} ${formatDec(obj.dec, false)}`,
+        },
+      ];
+      return { name, sub: t(lang, 'info.dsoName'), rows };
+    }
 
     if (selection.kind === 'body') {
       const body = frame.bodies.find((item) => item.id === selection.id);

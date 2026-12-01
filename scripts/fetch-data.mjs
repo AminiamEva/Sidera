@@ -42,6 +42,14 @@ const CONSTELLATION_NAMES = {
   file: 'constellations.json',
 };
 
+const OPENNGC = {
+  name: 'OpenNGC NGC/IC catalogue',
+  url: 'https://raw.githubusercontent.com/mattiaverga/OpenNGC/be3cd6c5498806a2fbb2f7e0452ef802dbb02be0/database_files/NGC.csv',
+  sha256: '54abea0b57b0a103831bfc7a8e3a99a23acfbf4bb581fcf3d8af539cbb826c84',
+  license: 'CC BY 4.0',
+  file: 'NGC.csv',
+};
+
 /** Star catalogue extraction limit. The UI never asks for more than this. */
 const LIMIT_MAG = 7.5;
 
@@ -57,10 +65,11 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   fs.mkdirSync(cacheDir, { recursive: true });
 
-  const [hygText, lines, names] = await Promise.all([
+  const [hygText, lines, names, ngcText] = await Promise.all([
     fetchPinned(HYG),
     fetchPinned(CONSTELLATION_LINES),
     fetchPinned(CONSTELLATION_NAMES),
+    fetchPinned(OPENNGC),
   ]);
 
   const starResult = prepareStars(hygText);
@@ -68,6 +77,7 @@ async function main() {
     JSON.parse(lines),
     JSON.parse(names),
   );
+  const messierResult = prepareMessier(ngcText);
 
   writeFile('stars.bin', starResult.binary);
   writeFile('stars.json', Buffer.from(JSON.stringify(starResult.meta)));
@@ -75,19 +85,20 @@ async function main() {
     'constellations.json',
     Buffer.from(JSON.stringify(constellationResult.data)),
   );
+  writeFile('messier.json', Buffer.from(JSON.stringify(messierResult)));
 
   const manifest = {
     format: 1,
     epoch: 'J2000',
     limitMag: LIMIT_MAG,
     generatedBy: 'scripts/fetch-data.mjs',
-    sources: [HYG, CONSTELLATION_LINES, CONSTELLATION_NAMES].map((s) => ({
+    sources: [HYG, CONSTELLATION_LINES, CONSTELLATION_NAMES, OPENNGC].map((s) => ({
       name: s.name,
       url: s.url,
       sha256: s.sha256,
       license: s.license,
     })),
-    files: ['stars.bin', 'stars.json', 'constellations.json'].map((file) => {
+    files: ['stars.bin', 'stars.json', 'constellations.json', 'messier.json'].map((file) => {
       const buf = fs.readFileSync(path.join(outDir, file));
       return {
         file,
@@ -101,7 +112,8 @@ async function main() {
   console.log(
     `prepared ${starResult.meta.count} stars (mag <= ${LIMIT_MAG}), ` +
       `${constellationResult.data.constellations.length} constellation figures, ` +
-      `${constellationResult.data.labels.length} name anchors`,
+      `${constellationResult.data.labels.length} name anchors, ` +
+      `${messierResult.length} Messier objects`,
   );
 }
 
@@ -273,6 +285,46 @@ function prepareConstellations(linesGeo, namesGeo) {
         'to 4 decimal places.',
     },
   };
+}
+
+function prepareMessier(csv) {
+  const lines = csv.split('\n');
+  const header = lines[0].split(';');
+  const idx = Object.fromEntries(header.map((h, i) => [h, i]));
+  const messier = [];
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    const f = line.split(';');
+    if (f.length < header.length) continue;
+    if (!f[idx.M]) continue;
+    const ra = f[idx.RA];
+    const dec = f[idx.Dec];
+    const v = f[idx['V-Mag']];
+    const maj = f[idx.MajAx];
+    const type = f[idx.Type];
+    const name = f[idx['Common names']];
+    const mNum = parseInt(f[idx.M], 10);
+    if (!ra || !dec) continue;
+    const [rh, rm, rs] = ra.split(':');
+    const raDeg = (parseFloat(rh) + parseFloat(rm) / 60 + parseFloat(rs || '0') / 3600) * 15;
+    const decSign = dec.startsWith('-') ? -1 : 1;
+    const [dd, dm, ds] = dec.replace(/[+-]/, '').split(':');
+    const decDeg = decSign * (parseFloat(dd) + parseFloat(dm) / 60 + parseFloat(ds || '0') / 3600);
+    const mag = v ? parseFloat(v) : 99;
+    const size = maj ? parseFloat(maj) : 0;
+    messier.push({
+      m: mNum,
+      ra: round(raDeg, 4),
+      dec: round(decDeg, 4),
+      mag: round(mag, 2),
+      size: round(size, 2),
+      type,
+      name: name || '',
+    });
+  }
+  messier.sort((a, b) => a.m - b.m);
+  return messier;
 }
 
 function parseCsvLine(line) {

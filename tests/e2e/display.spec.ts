@@ -7,7 +7,7 @@ test('toggles display layers, limiting magnitude and language', async ({ page })
   await openPanel(page, 'display');
 
   const before = await state(page);
-  expect(before.settings.constellationLines).toBe(true);
+  expect(before.settings.constellationLines).toBe(false);
 
   await page.locator('input[data-setting="constellationLines"]').uncheck();
   expect((await state(page)).settings.constellationLines).toBe(false);
@@ -55,9 +55,9 @@ test('persists preferences and resets display settings', async ({ page }) => {
   await openPanel(page, 'display');
   await page.locator('#set-reset').click();
   const reset = await state(page);
-  expect(reset.settings.starNames).toBe(true);
+  expect(reset.settings.starNames).toBe(false);
   expect(reset.settings.limitMag).toBe(6.5);
-  expect(reset.settings.constellationLines).toBe(true);
+  expect(reset.settings.constellationLines).toBe(false);
   expect(reset.lang).toBe('zh');
 });
 

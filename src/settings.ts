@@ -12,10 +12,11 @@ export const PREFS_KEY = 'sidera.prefs.v1';
 export const LOCATION_KEY = 'sidera.location.v1';
 
 export const DEFAULT_SETTINGS: DisplaySettings = {
-  constellationLines: true,
-  constellationNames: true,
-  starNames: true,
+  constellationLines: false,
+  constellationNames: false,
+  starNames: false,
   solarSystem: true,
+  deepSky: false,
   ecliptic: false,
   celestialEquator: false,
   horizontalGrid: false,
@@ -49,6 +50,7 @@ const BOOLEAN_SETTINGS = [
   'constellationNames',
   'starNames',
   'solarSystem',
+  'deepSky',
   'ecliptic',
   'celestialEquator',
   'horizontalGrid',

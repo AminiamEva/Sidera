@@ -151,6 +151,25 @@ export async function loadConstellations(
   return data;
 }
 
+/** A single deep-sky object from the Messier catalogue. */
+export interface MessierObject {
+  m: number;
+  ra: number;
+  dec: number;
+  mag: number;
+  size: number;
+  type: string;
+  name: string;
+}
+
+export async function loadMessier(baseUrl: string | URL): Promise<MessierObject[]> {
+  const data = (await fetchOk(new URL('data/messier.json', baseUrl)).then((r) =>
+    r.json(),
+  )) as MessierObject[];
+  if (!Array.isArray(data)) throw new Error('messier data: expected an array');
+  return data;
+}
+
 export async function loadCities(baseUrl: string | URL): Promise<City[]> {
   const raw = (await fetchOk(new URL('cities.json', baseUrl)).then((r) => r.json())) as Array<{
     n: string;

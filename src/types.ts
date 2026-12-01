@@ -16,6 +16,7 @@ export interface DisplaySettings {
   constellationNames: boolean;
   starNames: boolean;
   solarSystem: boolean;
+  deepSky: boolean;
   ecliptic: boolean;
   celestialEquator: boolean;
   horizontalGrid: boolean;
@@ -47,6 +48,7 @@ export interface ViewState {
 export type Selection =
   | { kind: 'star'; index: number }
   | { kind: 'body'; id: BodyId }
+  | { kind: 'dso'; index: number }
   | null;
 
 export interface City {
