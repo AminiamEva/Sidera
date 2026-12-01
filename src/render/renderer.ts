@@ -205,7 +205,7 @@ export class Renderer {
     if (settings.celestialEquator) this.drawCelestialEquator(frame);
     if (settings.ecliptic) this.drawEcliptic(frame);
     if (settings.constellationLines) this.drawConstellationLines(frame);
-    this.drawStars(settings);
+    this.drawStars(settings, frame.eqjToHorFlat);
     if (settings.solarSystem) this.drawBodies(frame);
     this.drawHorizon();
     this.drawSelection(input.selection);
@@ -294,10 +294,6 @@ export class Renderer {
       }
     }
     return result;
-  }
-
-  private projectVector(v: Vec3): { x: number; y: number; altitude: number } {
-    return this.projector.projectVector(v[0], v[1], v[2]);
   }
 
   private strokePolyline(points: Array<{ x: number; y: number }>): void {
@@ -393,12 +389,10 @@ export class Renderer {
     ctx.restore();
   }
 
-  private drawStars(settings: DisplaySettings): void {
+  private drawStars(settings: DisplaySettings, flat: Float64Array): void {
     const stars = this.stars;
     if (!stars) return;
     const ctx = this.ctx;
-    const flat = this.frame?.eqjToHorFlat;
-    if (!flat) return;
     const limit = settings.limitMag;
     const margin = 6;
     let currentGroup = -1;

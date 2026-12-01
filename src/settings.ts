@@ -1,4 +1,4 @@
-import type { DisplaySettings, Lang, Prefs, SavedLocation } from '../types';
+import type { DisplaySettings, Lang, Prefs, SavedLocation } from './types';
 import { clamp } from './astro/vec';
 import { detectTimeZone, isValidTimeZone } from './astro/time';
 

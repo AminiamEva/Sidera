@@ -116,7 +116,7 @@ export function buildStarCatalogue(
       ...(entry.h ? { hip: entry.h } : {}),
     });
   }
-  return { count, ...parsed, x, y, z, names };
+  return { ...parsed, x, y, z, names };
 }
 
 async function fetchOk(url: URL): Promise<Response> {
