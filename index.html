@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#04060a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'"
+    />
+    <title>Sidera</title>
+    <meta
+      name="description"
+      content="A minimal interactive star chart computed for your own location and time."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <canvas id="sky" aria-label="Star chart" role="img"></canvas>
+
+    <div class="edge-controls" role="group" aria-label="Chart controls" data-i18n-aria="controls.label">
+      <button
+        type="button"
+        id="btn-location"
+        data-panel="location"
+        aria-expanded="false"
+        aria-controls="panel-location"
+        aria-label="Location"
+        title="Location"
+        data-i18n-aria="loc.title"
+        data-i18n-title="loc.title"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="6.2" />
+          <path d="M12 2.4v3.2M12 18.4v3.2M2.4 12h3.2M18.4 12h3.2" />
+          <circle cx="12" cy="12" r="1.1" class="dot" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="btn-time"
+        data-panel="time"
+        aria-expanded="false"
+        aria-controls="panel-time"
+        aria-label="Time"
+        title="Time"
+        data-i18n-aria="time.title"
+        data-i18n-title="time.title"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.4" />
+          <path d="M12 6.8V12l3.4 2.1" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="btn-display"
+        data-panel="display"
+        aria-expanded="false"
+        aria-controls="panel-display"
+        aria-label="Display settings"
+        title="Display settings"
+        data-i18n-aria="display.title"
+        data-i18n-title="display.title"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.6 7.4h16.8M3.6 16.6h16.8" />
+          <circle cx="9" cy="7.4" r="2.1" />
+          <circle cx="15.4" cy="16.6" r="2.1" />
+        </svg>
+      </button>
+    </div>
+
+    <section
+      class="panel"
+      id="panel-location"
+      role="dialog"
+      aria-labelledby="location-title"
+      hidden
+    >
+      <header class="panel-head">
+        <h2 id="location-title" data-i18n="loc.title">Location</h2>
+        <button type="button" class="close" data-close aria-label="Close" data-i18n-aria="common.close">×</button>
+      </header>
+
+      <button type="button" class="action wide" id="loc-auto" data-i18n="loc.use">
+        Use my location
+      </button>
+      <p class="status" id="loc-status" role="status" aria-live="polite"></p>
+
+      <div class="field search-field">
+        <label for="loc-search" data-i18n="loc.searchLabel">Search a city</label>
+        <input
+          type="search"
+          id="loc-search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="City"
+          data-i18n-placeholder="loc.searchPlaceholder"
+        />
+        <ul class="results" id="loc-results" hidden></ul>
+      </div>
+
+      <form id="loc-form" novalidate>
+        <div class="grid-two">
+          <div class="field">
+            <label for="loc-lat" data-i18n="loc.latitude">Latitude</label>
+            <input id="loc-lat" type="number" inputmode="decimal" step="0.0001" min="-90" max="90" />
+          </div>
+          <div class="field">
+            <label for="loc-lon" data-i18n="loc.longitude">Longitude</label>
+            <input id="loc-lon" type="number" inputmode="decimal" step="0.0001" min="-180" max="180" />
+          </div>
+        </div>
+        <div class="grid-two">
+          <div class="field">
+            <label for="loc-elev" data-i18n="loc.elevation">Elevation (m)</label>
+            <input id="loc-elev" type="number" inputmode="numeric" step="1" min="-500" max="9000" value="0" />
+          </div>
+          <div class="field align-end">
+            <button type="submit" class="action" data-i18n="common.apply">Apply</button>
+          </div>
+        </div>
+      </form>
+
+      <p class="note" data-i18n="loc.privacy">
+        Coordinates are used only in this browser. Nothing is sent anywhere.
+      </p>
+    </section>
+
+    <section class="panel" id="panel-time" role="dialog" aria-labelledby="time-title" hidden>
+      <header class="panel-head">
+        <h2 id="time-title" data-i18n="time.title">Time</h2>
+        <button type="button" class="close" data-close aria-label="Close" data-i18n-aria="common.close">×</button>
+      </header>
+
+      <div class="field">
+        <label for="time-input" data-i18n="time.localTime">Local date and time</label>
+        <input id="time-input" type="datetime-local" step="1" />
+      </div>
+
+      <div class="field">
+        <label for="tz-select" data-i18n="time.zone">Time zone</label>
+        <select id="tz-select"></select>
+      </div>
+
+      <div class="button-row">
+        <button type="button" class="action" id="time-now" data-i18n="time.now">Now</button>
+        <button type="button" class="action" id="time-live" aria-pressed="true" data-i18n="time.live">Live</button>
+      </div>
+
+      <div class="field">
+        <label for="rate-select" data-i18n="time.rate">Rate</label>
+        <select id="rate-select">
+          <option value="-1000">−1000×</option>
+          <option value="-100">−100×</option>
+          <option value="-10">−10×</option>
+          <option value="0">0×</option>
+          <option value="1" selected>1×</option>
+          <option value="10">10×</option>
+          <option value="100">100×</option>
+          <option value="1000">1000×</option>
+        </select>
+      </div>
+
+      <p class="status" id="time-status" role="status" aria-live="off"></p>
+    </section>
+
+    <section class="panel" id="panel-display" role="dialog" aria-labelledby="display-title" hidden>
+      <header class="panel-head">
+        <h2 id="display-title" data-i18n="display.title">Display</h2>
+        <button type="button" class="close" data-close aria-label="Close" data-i18n-aria="common.close">×</button>
+      </header>
+
+      <div class="toggles">
+        <label class="check"><input type="checkbox" data-setting="constellationLines" /><span data-i18n="display.lines">Constellation lines</span></label>
+        <label class="check"><input type="checkbox" data-setting="constellationNames" /><span data-i18n="display.names">Constellation names</span></label>
+        <label class="check"><input type="checkbox" data-setting="starNames" /><span data-i18n="display.starNames">Star names</span></label>
+        <label class="check"><input type="checkbox" data-setting="solarSystem" /><span data-i18n="display.solar">Solar system</span></label>
+        <label class="check"><input type="checkbox" data-setting="ecliptic" /><span data-i18n="display.ecliptic">Ecliptic</span></label>
+        <label class="check"><input type="checkbox" data-setting="celestialEquator" /><span data-i18n="display.equator">Celestial equator</span></label>
+        <label class="check"><input type="checkbox" data-setting="horizontalGrid" /><span data-i18n="display.hgrid">Horizontal grid</span></label>
+        <label class="check"><input type="checkbox" data-setting="equatorialGrid" /><span data-i18n="display.eqgrid">Equatorial grid</span></label>
+      </div>
+
+      <div class="field">
+        <label for="set-limit">
+          <span data-i18n="display.limit">Limit magnitude</span>
+          <output id="limit-out" for="set-limit">6.5</output>
+        </label>
+        <input id="set-limit" type="range" min="4" max="7.5" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="set-lang" data-i18n="display.language">Language</label>
+        <select id="set-lang">
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+        </select>
+      </div>
+
+      <div class="panel-foot">
+        <button type="button" class="action" id="set-reset" data-i18n="display.reset">Reset settings</button>
+        <a class="quiet-link" href="./licenses.html" target="_blank" rel="noopener" data-i18n="display.licenses">Data &amp; licenses</a>
+      </div>
+    </section>
+
+    <aside class="info" id="info" role="dialog" aria-labelledby="info-name" hidden>
+      <header class="info-head">
+        <div>
+          <div class="info-name" id="info-name"></div>
+          <div class="info-sub" id="info-sub"></div>
+        </div>
+        <button type="button" class="close" data-close aria-label="Close" data-i18n-aria="common.close">×</button>
+      </header>
+      <dl class="info-rows" id="info-rows"></dl>
+    </aside>
+
+    <p class="app-status" id="app-status" role="status" aria-live="polite" hidden></p>
+    <div class="sr-only" id="live-region" aria-live="polite"></div>
+
+    <noscript>
+      <p class="noscript">Sidera needs JavaScript to draw the sky.</p>
+    </noscript>
+  </body>
+</html>

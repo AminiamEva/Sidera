@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Sidera — Data &amp; licenses</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #04060a;
+        color: #c9d5e6;
+      }
+      body {
+        line-height: 1.65;
+        font-size: 14px;
+      }
+      main {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 40px 20px 72px;
+      }
+      h1 {
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin: 0 0 4px;
+        color: #e6eefb;
+      }
+      .lede {
+        margin: 0 0 32px;
+        color: #7e8fa7;
+        font-size: 13px;
+      }
+      h2 {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin: 32px 0 8px;
+        color: #dbe5f4;
+      }
+      p {
+        margin: 0 0 10px;
+      }
+      ul {
+        margin: 0 0 12px;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 4px;
+      }
+      a {
+        color: #a9c2e0;
+        text-decoration: underline;
+        text-decoration-color: #3a4e68;
+        text-underline-offset: 2px;
+      }
+      a:hover {
+        text-decoration-color: #a9c2e0;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        color: #b7c7dc;
+      }
+      .note {
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid #1a2431;
+        color: #7e8fa7;
+        font-size: 12px;
+      }
+      .back {
+        display: inline-block;
+        margin-bottom: 24px;
+        font-size: 12px;
+        color: #7e8fa7;
+        text-decoration: none;
+        border-bottom: 1px solid #2a3646;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="./">← Back to the chart</a>
+      <h1>Data &amp; licenses</h1>
+      <p class="lede">
+        Sidera is a small, static sky viewer. The catalogue files are prepared from the
+        open sources below at build time and are served as static assets.
+      </p>
+
+      <h2>HYG star database v4.1</h2>
+      <p>
+        Stars (positions, magnitudes, colour indices and proper names) are derived from the
+        <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener"
+          >HYG Database</a
+        >, version 4.1, by David Nash. Licensed under the
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener"
+          >Creative Commons Attribution-ShareAlike 4.0 International License</a
+        >.
+      </p>
+      <ul>
+        <li>
+          Modifications: filtered to stars with magnitude ≤ 7.5; a field subset is kept; right
+          ascension is converted from hours to degrees; values are stored as little-endian
+          float32 in <code>stars.bin</code>; proper names and Bayer designations are stored in
+          <code>stars.json</code>.
+        </li>
+        <li>
+          The generated star files remain available under CC BY-SA 4.0 and inherit its
+          share-alike terms.
+        </li>
+      </ul>
+
+      <h2>Constellation figures and names</h2>
+      <p>
+        Constellation line figures and Latin constellation names are derived from
+        <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener"
+          >d3-celestial</a
+        >
+        by Olaf Frohn, licensed under the BSD 3-Clause License. The source commit is pinned in
+        <code>scripts/fetch-data.mjs</code> and in
+        <code>THIRD_PARTY_NOTICES.md</code>.
+      </p>
+      <p>
+        Modifications: GeoJSON is converted to compact arrays; Latin names are selected;
+        coordinates are rounded to four decimal places.
+      </p>
+
+      <h2>Astronomy Engine</h2>
+      <p>
+        Solar-system ephemerides, sidereal rotation and coordinate transforms are computed with
+        <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener"
+          >Astronomy Engine</a
+        >
+        2.1.19 by Don Cross, licensed under the MIT License. The library runs entirely in the
+        browser.
+      </p>
+
+      <h2>Cities</h2>
+      <p>
+        The optional city search list is derived from the
+        <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> database
+        (<code>cities15000</code>), licensed under the
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
+          >Creative Commons Attribution 4.0 License</a
+        >. Modifications: filtered to cities with a population of at least two million or
+        capitals with at least one hundred thousand inhabitants; only name, country, position,
+        time zone and population are kept.
+      </p>
+
+      <h2>Original code</h2>
+      <p>
+        The Sidera application code itself is published without a license grant. No license is
+        chosen here for original code; all rights remain with the author. The third-party
+        components above keep their own licenses.
+      </p>
+
+      <p class="note">
+        This page is informational and does not replace the full license texts. See
+        <a href="https://github.com/AminiamEva/Sidera/blob/main/THIRD_PARTY_NOTICES.md"
+          >THIRD_PARTY_NOTICES.md</a
+        > in the repository for
+        versions, source URLs and full attribution.
+      </p>
+    </main>
+  </body>
+</html>

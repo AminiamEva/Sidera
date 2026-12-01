@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/data/
+.cache/
+screenshots/
+playwright-report/
+test-results/
+*.log
+.DS_Store
