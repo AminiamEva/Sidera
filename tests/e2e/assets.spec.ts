@@ -17,7 +17,7 @@ test('serves every generated asset from the same static site', async ({ page, re
   expect(manifest.format).toBe(1);
   expect(manifest.epoch).toBe('J2000');
   expect(manifest.limitMag).toBe(7.5);
-  expect(manifest.sources.length).toBe(3);
+  expect(manifest.sources.length).toBe(4);
 
   for (const file of manifest.files) {
     const response = await request.get(`/Sidera/data/${file.file}`);
