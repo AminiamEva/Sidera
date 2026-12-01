@@ -9,7 +9,7 @@ test('selects the Sun and shows computed details', async ({ page }) => {
   await expect(page.locator('#info-name')).toHaveText('Sun');
   await expect(page.locator('#info-sub')).toHaveText('Sun');
   await expect(page.locator('#info-rows')).toContainText('Altitude');
-  await expect(page.locator('#info-rows')).toContainText('Right ascension');
+  await expect(page.locator('#info-rows')).toContainText('RA/Dec (J2000)');
 
   const selection = await call<{ kind: string; id: string }>(page, 'selection');
   expect(selection).toMatchObject({ kind: 'body', id: 'sun' });

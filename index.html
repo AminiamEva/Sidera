@@ -80,10 +80,10 @@
       aria-labelledby="location-title"
       hidden
     >
-      <header class="panel-head">
+      <div class="panel-head">
         <h2 id="location-title" data-i18n="loc.title">Location</h2>
         <button type="button" class="close" data-close aria-label="Close" data-i18n-aria="common.close">×</button>
-      </header>
+      </div>
 
       <button type="button" class="action wide" id="loc-auto" data-i18n="loc.use">
         Use my location
@@ -131,10 +131,10 @@
     </section>
 
     <section class="panel" id="panel-time" role="dialog" aria-labelledby="time-title" hidden>
-      <header class="panel-head">
+      <div class="panel-head">
         <h2 id="time-title" data-i18n="time.title">Time</h2>
         <button type="button" class="close" data-close aria-label="Close" data-i18n-aria="common.close">×</button>
-      </header>
+      </div>
 
       <div class="field">
         <label for="time-input" data-i18n="time.localTime">Local date and time</label>
@@ -154,9 +154,9 @@
       <div class="field">
         <label for="rate-select" data-i18n="time.rate">Rate</label>
         <select id="rate-select">
-          <option value="-1000">−1000×</option>
-          <option value="-100">−100×</option>
-          <option value="-10">−10×</option>
+          <option value="-1000">�?000×</option>
+          <option value="-100">�?00×</option>
+          <option value="-10">�?0×</option>
           <option value="0">0×</option>
           <option value="1" selected>1×</option>
           <option value="10">10×</option>
@@ -169,10 +169,10 @@
     </section>
 
     <section class="panel" id="panel-display" role="dialog" aria-labelledby="display-title" hidden>
-      <header class="panel-head">
+      <div class="panel-head">
         <h2 id="display-title" data-i18n="display.title">Display</h2>
         <button type="button" class="close" data-close aria-label="Close" data-i18n-aria="common.close">×</button>
-      </header>
+      </div>
 
       <div class="toggles">
         <label class="check"><input type="checkbox" data-setting="constellationLines" /><span data-i18n="display.lines">Constellation lines</span></label>
@@ -197,7 +197,7 @@
         <label for="set-lang" data-i18n="display.language">Language</label>
         <select id="set-lang">
           <option value="en">English</option>
-          <option value="zh">简体中文</option>
+          <option value="zh">简体中�?/option>
         </select>
       </div>
 
@@ -208,13 +208,13 @@
     </section>
 
     <aside class="info" id="info" role="dialog" aria-labelledby="info-name" hidden>
-      <header class="info-head">
+      <div class="info-head">
         <div>
           <div class="info-name" id="info-name"></div>
           <div class="info-sub" id="info-sub"></div>
         </div>
         <button type="button" class="close" data-close aria-label="Close" data-i18n-aria="common.close">×</button>
-      </header>
+      </div>
       <dl class="info-rows" id="info-rows"></dl>
     </aside>
 

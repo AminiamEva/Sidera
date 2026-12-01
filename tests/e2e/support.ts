@@ -65,8 +65,8 @@ export async function fixSky(page: Page): Promise<void> {
     source: 'manual',
     persist: false,
   });
-  await call(page, 'setTime', '2024-01-01T00:00:00Z');
   await call(page, 'setRate', 0);
+  await call(page, 'setTime', '2024-01-01T00:00:00Z');
   await page.waitForTimeout(120);
 }
 

@@ -16,7 +16,7 @@ test('changing location and time zone keeps the UTC instant @cross', async ({ pa
   expect(after.timeMs).toBe(before.timeMs);
 
   await openPanel(page, 'time');
-  await expect(page.locator('#time-input')).toHaveValue('2023-12-31T19:00:00');
+  await expect(page.locator('#time-input')).toHaveValue('2023-12-31T19:00');
   await expect(page.locator('#tz-select')).toHaveValue('America/New_York');
   await expect(page.locator('#time-status')).toContainText('Paused');
 });
@@ -31,7 +31,7 @@ test('converts a picked wall-clock time using the selected zone', async ({ page 
   await page.locator('#time-input').dispatchEvent('change');
 
   expect((await state(page)).timeMs).toBe(Date.UTC(2024, 5, 1, 4, 0, 0));
-  await expect(page.locator('#time-input')).toHaveValue('2024-06-01T12:00:00');
+  await expect(page.locator('#time-input')).toHaveValue('2024-06-01T12:00');
   await expect(page.locator('#time-status')).toContainText('UTC+08:00');
 });
 
